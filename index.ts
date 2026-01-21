@@ -259,8 +259,13 @@ async function runScrapePipeline(): Promise<void> {
     try {
         const result = await loadScrapeResult();
         await upsertLatestScrapeRecord(result);
-        await closeConnections();
-        process.exit(0);
+        try {
+            await closeConnections();
+            process.exit(0);
+        } catch (closeError) {
+            logError(closeError);
+            process.exit(1);
+        }
     } catch (e) {
         logError(e);
         try {
