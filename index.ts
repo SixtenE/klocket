@@ -250,15 +250,24 @@ async function loadScrapeResult(url: string = SCRAPER_CONFIG.targetUrl): Promise
     return await fetchScrapeResultWithPuppeteer(url);
 }
 
+async function closeConnections(): Promise<void> {
+    await sql.close();
+}
 
 // Main execution
 async function runScrapePipeline(): Promise<void> {
     try {
         const result = await loadScrapeResult();
         await upsertLatestScrapeRecord(result);
-        return;
+        await closeConnections();
+        process.exit(0);
     } catch (e) {
         logError(e);
+        try {
+            await closeConnections();
+        } catch (closeError) {
+            logError(closeError);
+        }
         process.exit(1);
     }
 }
